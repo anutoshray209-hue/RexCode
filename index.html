@@ -277,6 +277,12 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .setup-row .go{flex:0 1 168px;font-weight:800;font-size:12.5px;color:#04121f;background:var(--grad);border-radius:9px;padding:9px 13px;text-align:center;line-height:1.35}
 .setup-row .go.ghostgo{background:var(--panel2);color:var(--cyan);border:1px solid var(--line)}
 .setup-note{color:var(--faint);font-size:11.5px;line-height:1.55;margin:9px 0 0}
+.setup-phase{color:var(--cyan);font-size:12.5px;font-weight:600;line-height:1.55;margin:9px 0 0;font-family:var(--mono)}
+.load-error{border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.07);border-radius:13px;padding:13px 15px;margin:0 0 13px}
+.load-error h4{margin:0 0 6px;font-size:14.5px;color:var(--red)}
+.load-error-msg{margin:0 0 8px;font-size:12.5px;line-height:1.55;color:var(--text);font-family:var(--mono);word-break:break-word}
+.load-error .tried{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.55}
+.load-error ul{margin:0 0 4px;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.65}
 .setup-ready{display:flex;align-items:center;gap:11px;font-size:14.5px;font-weight:700;color:var(--green)}
 .setup-ready .btn{margin-left:auto}
 .chips-label{color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px}
@@ -503,12 +509,13 @@ function logoSVG(uid){
 }
 /* ================= data ================= */
 var MODELS=[
- {id:"rexagent-4b",name:"RexAgent 4B",badge:"Most powerful · Agent",badgeCls:"agent",size:"≈2.9 GB",repo:"onnx-community/Qwen3-4B-Instruct-2507-ONNX",base:"Qwen3-4B-Instruct-2507",agent:true,desc:"The most powerful Rex model — a small agent that plans, writes files, runs the preview, reads console errors and fixes them itself (up to 3 rounds). Best coding + reasoning of any on-device Rex.",warn:"⚠ ~2.9 GB one-time download on WebGPU (q4f16), ~4.0 GB on WASM (q4). WebGPU strongly recommended — without it, it will be very slow and may run out of memory."},
- {id:"rexcoder-15",name:"RexCoder 1.5B",badge:"BEST CODING",badgeCls:"star",size:"≈1.0 GB",repo:"onnx-community/Qwen2.5-Coder-1.5B-Instruct",base:"Qwen2.5-Coder-1.5B-Instruct",desc:"Best small coding brain. Writes complete files, games and websites right on your device."},
- {id:"rexcoder-mini",name:"RexCoder Mini 0.5B",badge:"★ RECOMMENDED STARTER",badgeCls:"fast",size:"≈570 MB",repo:"onnx-community/Qwen2.5-Coder-0.5B-Instruct",base:"Qwen2.5-Coder-0.5B-Instruct",desc:"Recommended starter: smallest and fastest, great on phones. Preinstalled in the RexCode Windows app."},
- {id:"rexgem",name:"RexGem 1B",badge:"",badgeCls:"",size:"≈800 MB",repo:"onnx-community/gemma-3-1b-it-ONNX",base:"Gemma 3 1B IT",desc:"Google's Gemma family — friendly chat plus decent code."},
- {id:"rexmini",name:"RexMini 1.7B",badge:"",badgeCls:"",size:"≈1.1 GB",repo:"HuggingFaceTB/SmolLM2-1.7B-Instruct",base:"SmolLM2-1.7B-Instruct",desc:"Hugging Face's own small model. Strong all-rounder."},
- {id:"rexllama",name:"RexLlama 1B",badge:"",badgeCls:"",size:"≈800 MB",repo:"onnx-community/Llama-3.2-1B-Instruct",base:"Llama-3.2-1B-Instruct",desc:"Meta's Llama family in pocket size."}
+ /* gpuMB/wasmMB = real download size of the q4f16 (WebGPU) and int8/q4 (WASM) files on Hugging Face */
+ {id:"rexagent-4b",name:"RexAgent 4B",badge:"Most powerful · Agent",badgeCls:"agent",size:"≈2.9 GB",gpuMB:2890,wasmMB:3960,repo:"onnx-community/Qwen3-4B-Instruct-2507-ONNX",base:"Qwen3-4B-Instruct-2507",agent:true,desc:"The most powerful Rex model — a small agent that plans, writes files, runs the preview, reads console errors and fixes them itself (up to 3 rounds). Best coding + reasoning of any on-device Rex.",warn:"⚠ ~2.9 GB one-time download on WebGPU (q4f16), ~4.0 GB on WASM (q4). WebGPU strongly recommended — without it, it will be very slow and may run out of memory."},
+ {id:"rexcoder-15",name:"RexCoder 1.5B",badge:"BEST CODING",badgeCls:"star",size:"≈1.3 GB",gpuMB:1340,wasmMB:1800,repo:"onnx-community/Qwen2.5-Coder-1.5B-Instruct",base:"Qwen2.5-Coder-1.5B-Instruct",desc:"Best small coding brain. Writes complete files, games and websites right on your device."},
+ {id:"rexcoder-mini",name:"RexCoder Mini 0.5B",badge:"★ RECOMMENDED STARTER",badgeCls:"fast",size:"≈570 MB",gpuMB:560,wasmMB:640,repo:"onnx-community/Qwen2.5-Coder-0.5B-Instruct",base:"Qwen2.5-Coder-0.5B-Instruct",desc:"Recommended starter: smallest and fastest, great on phones. Preinstalled in the RexCode Windows app."},
+ {id:"rexgem",name:"RexGem 1B",badge:"",badgeCls:"",size:"≈800 MB",gpuMB:760,wasmMB:1000,repo:"onnx-community/gemma-3-1b-it-ONNX",base:"Gemma 3 1B IT",desc:"Google's Gemma family — friendly chat plus decent code."},
+ {id:"rexmini",name:"RexMini 1.7B",badge:"",badgeCls:"",size:"≈1.1 GB",gpuMB:1110,wasmMB:1710,repo:"HuggingFaceTB/SmolLM2-1.7B-Instruct",base:"SmolLM2-1.7B-Instruct",desc:"Hugging Face's own small model. Strong all-rounder."},
+ {id:"rexllama",name:"RexLlama 1B",badge:"",badgeCls:"",size:"≈1.1 GB",gpuMB:1090,wasmMB:1240,repo:"onnx-community/Llama-3.2-1B-Instruct",base:"Llama-3.2-1B-Instruct",desc:"Meta's Llama family in pocket size."}
 ];
 var CLOUD=[
  {id:"anthropic",name:"Claude (your key)",defModel:"claude-sonnet-4-5",desc:"Anthropic API — strongest coding quality."},
@@ -555,6 +562,7 @@ var state={
   mode:"manual", /* manual | auto | plan */
   model:MODELS[2], engine:"none", agentMode:true, /* none | local | cloud — real mode: no model, no replies */
   localGen:null, localLoadedId:null, loadingModel:false, localSource:null,
+  webgpu:null, localDevice:null, localDtype:null, localCached:null, /* webgpu: null=unknown, true=adapter found, false=no adapter */
   tf:null, localStopper:null, pendingPrompt:null, loadProgress:null, loadError:null,
   preinstalledMini:null, _probePromise:null, /* Windows Setup.exe ships RexCoder Mini in ./models/ */
   cloud:{provider:"anthropic",key:"",model:"claude-sonnet-4-5"},
@@ -856,7 +864,8 @@ function updateStatus(){
   $("stCtx").textContent=pct+"%";
   var statusText,badgeText;
   if(state.loadingModel&&state.loadProgress){
-    statusText=(state.loadProgress.preinstalled?"Loading ":"Downloading ")+state.loadProgress.name+" "+state.loadProgress.pct+"%";
+    statusText=(state.loadProgress.preinstalled?"Loading ":"Downloading ")+state.loadProgress.name+" "+state.loadProgress.pct+"%"
+      +(state.loadProgress.phase&&/loading weights/i.test(state.loadProgress.phase)?" · loading weights…":"");
     badgeText="LOADING "+state.loadProgress.pct+"%";
     $("stModel").textContent=state.loadProgress.name;
   }else if(state.engine==="local"&&state.localGen){
@@ -873,15 +882,38 @@ function updateStatus(){
   $("modelName").textContent=state.engine==="cloud"&&state.cloud.key?state.cloud.model:state.model.name;
   $("modelBadge").textContent=badgeText;
 }
+/* Heartbeat label for model loading: percent + elapsed, so a long CPU
+   weight-load never looks stuck. */
+function loadLabelText(){
+  var lp=state.loadProgress;if(!lp)return "";
+  var secs=lp.startedAt?Math.floor((Date.now()-lp.startedAt)/1000):0;
+  var elapsed=Math.floor(secs/60)+":"+("0"+(secs%60)).slice(-2);
+  return lp.pct+"% · "+elapsed+" elapsed — keep this tab open. "
+    +(lp.preinstalled?"Loading the preinstalled model from this PC, no download needed."
+                     :"One-time download from Hugging Face; after this Rex runs offline on your device.");
+}
+function paintLoadLabels(){
+  var lp=state.loadProgress;if(!lp)return;
+  var sFill=$("setupProgFill"),sLabel=$("setupProgLabel"),sPhase=$("setupPhase");
+  if(sFill)sFill.style.width=lp.pct+"%";
+  if(sLabel)sLabel.textContent=loadLabelText();
+  if(sPhase)sPhase.textContent=lp.phase||"Working…";
+  if(lp.modelId){
+    var fillEl=$("prog-"+lp.modelId),labelEl=$("progLabel-"+lp.modelId);
+    if(fillEl){fillEl.classList.add("show");var fi=fillEl.querySelector("i");if(fi)fi.style.width=lp.pct+"%";}
+    if(labelEl)labelEl.textContent=lp.pct+"% · "+(lp.phase||"Loading…");
+  }
+  updateStatus();
+}
 /* Real-mode setup card on the welcome screen: the model list, Mini first. */
 function renderSetupCard(){
   var card=$("setupCard");if(!card)return;
   if(state.loadingModel&&state.loadProgress){
     var lp=state.loadProgress;
     card.innerHTML="<h3>"+(lp.preinstalled?"Loading ":"Downloading ")+esc(lp.name)+"…</h3>"
-      +'<p class="setup-sub" id="setupProgLabel">'+lp.pct+"% — keep this tab open. "
-      +(lp.preinstalled?"Loading the preinstalled model from this PC, no download needed.":"One-time download from Hugging Face; after this Rex runs offline on your device.")+"</p>"
-      +'<span class="progress show"><i id="setupProgFill" style="width:'+lp.pct+'%"></i></span>';
+      +'<p class="setup-sub" id="setupProgLabel">'+esc(loadLabelText())+"</p>"
+      +'<span class="progress show"><i id="setupProgFill" style="width:'+lp.pct+'%"></i></span>'
+      +'<p class="setup-phase" id="setupPhase">'+esc(lp.phase||"Starting…")+"</p>";
     return;
   }
   if(engineReady()){
@@ -897,26 +929,37 @@ function renderSetupCard(){
   var html="<h3>Real AI mode — pick a model to start</h3>"
     +'<p class="setup-sub">Rex only answers with a real model — no canned replies, ever. On-device models download once from Hugging Face, cache in your browser, then run offline and private.</p>';
   if(state.loadError){
-    html+='<p class="setup-sub" style="color:var(--red)">⚠ '+esc(state.loadError.message)+'</p>';
+    var le=state.loadError;
+    var failedModel=MODELS.filter(function(x){return x.id===le.modelId;})[0]||miniModel();
+    html+='<div class="load-error" role="alert"><h4>⚠ '+esc(failedModel.name)+' failed to load</h4>'
+      +'<p class="load-error-msg">'+esc(le.message)+"</p>"
+      +((le.attempts&&le.attempts.length>1)?'<p class="tried">Tried: '+esc(le.attempts.join("  →  "))+"</p>":"")
+      +"<ul>"
+      +(le.quota?"<li><b>Browser storage is full.</b> Free up space (the model needs ≈"+fmtMB(hasWebGPU()?failedModel.gpuMB:failedModel.wasmMB)+") or clear site data for other sites, then retry — Rex also retries without cache automatically.</li>":"")
+      +"<li>Use the latest <b>Chrome or Edge</b> — WebGPU makes on-device models much faster"+(hasWebGPU()?" (WebGPU adapter found on this device ✓).":" (no WebGPU adapter found here, so Rex falls back to slower WASM/CPU).")+"</li>"
+      +"<li>Keep this tab open and check your connection during the one-time download.</li>"
+      +(failedModel.id!=="rexcoder-mini"?"<li>Try the smaller <b>RexCoder Mini</b> ("+modelSizeLabel(miniModel())+") — it loads on almost any device.</li>":"")
+      +"<li>Or skip the download: add your own <b>Claude / OpenAI / Gemini API key</b>.</li>"
+      +"</ul>"
+      +'<div class="perm-btns"><button class="btn primary" id="setupRetry">↻ Retry '+esc(failedModel.name)+"</button>"
+      +(failedModel.id!=="rexcoder-mini"?'<button class="btn ghost" id="setupRetryMini">Use RexCoder Mini instead</button>':"")
+      +'<button class="btn ghost" id="setupRetryCloud">🔑 Add API key</button></div></div>';
   }
   ordered.forEach(function(m){
     var isMini=m.id==="rexcoder-mini";
-    var go=isMini?(pre?"Load RexCoder Mini — preinstalled ✓":"Download RexCoder Mini (~570 MB, one time)")
-                 :(m.agent?("Download · "+m.size+" ⚠"):("Download · "+m.size));
+    var go=isMini?(pre?"Load RexCoder Mini — preinstalled ✓":"Download RexCoder Mini ("+modelSizeLabel(m)+", one time)")
+                 :(m.agent?("Download · "+modelSizeLabel(m)+" ⚠"):("Download · "+modelSizeLabel(m)));
     html+='<button class="setup-row'+(isMini?" recommended":m.agent?" agent-row":"")+'" data-setup-model="'+m.id+'">'
       +'<span class="mi"><b>'+esc(m.name)+'</b>'+(m.badge?'<span class="badge '+m.badgeCls+'">'+esc(m.badge)+"</span>":"")
       +(isMini&&pre?'<span class="badge fast">PREINSTALLED ✓</span>':"")
       +"<p>"+esc(m.desc)+"</p>"
-      +(m.warn?'<p style="color:var(--amber);font-weight:600">'+esc(m.warn)+(navigator.gpu?" WebGPU detected ✓":" No WebGPU on this device — expect it to be very slow.")+"</p>":"")
-      +'<p class="base">Base: '+esc(m.base)+" · "+esc(m.size)+(m.agent?" · q4f16 on WebGPU / q4 on WASM":"")+"</p></span>"
+      +(m.warn?'<p style="color:var(--amber);font-weight:600">'+esc(m.warn)+(hasWebGPU()?" WebGPU adapter found ✓":" No WebGPU adapter on this device — WASM fallback, expect it to be very slow.")+"</p>":"")
+      +'<p class="base">Base: '+esc(m.base)+" · "+modelSizeLabel(m)+(hasWebGPU()?" on WebGPU (q4f16)":" on WASM/CPU ("+(m.agent?"q4":"int8")+")")+"</p></span>"
       +'<span class="go'+(isMini?"":" ghostgo")+'">'+esc(go)+"</span></button>";
   });
   html+='<button class="setup-row" id="setupCloud"><span class="mi"><b>Cloud model — your own key</b>'
     +'<span class="badge cloud">YOUR KEY</span><p>Claude / OpenAI / Gemini with your API key. Strongest quality, nothing to download.</p></span>'
     +'<span class="go ghostgo">Add API key</span></button>';
-  if(state.loadError){
-    html+='<button class="setup-row" id="setupRetry"><span class="mi"><b>↻ Retry download</b><p>Check your connection and free storage, then try again.</p></span><span class="go">Retry</span></button>';
-  }
   html+='<p class="setup-note">Just want to look around? The <b>Starter projects</b> in the sidebar are ready-made example projects you can open, edit and run without a model.</p>';
   card.innerHTML=html;
   card.querySelectorAll("[data-setup-model]").forEach(function(row){
@@ -931,6 +974,10 @@ function renderSetupCard(){
     var m=MODELS.filter(function(x){return x.id===state.loadError.modelId;})[0]||miniModel();
     selectLocalModel(m);
   });
+  var retryMini=$("setupRetryMini");
+  if(retryMini)retryMini.addEventListener("click",function(){selectLocalModel(miniModel());});
+  var retryCloud=$("setupRetryCloud");
+  if(retryCloud)retryCloud.addEventListener("click",openSettings);
 }
 function runPendingPrompt(){
   if(state.pendingPrompt&&engineReady()){
@@ -942,12 +989,13 @@ function runPendingPrompt(){
 async function showSetupInChat(prompt){
   state.pendingPrompt=prompt;
   var pre=await probePreinstalledMini();
+  await detectWebGPU();
   var mini=miniModel();
   addMessage("assistant","🦖 **Real AI mode** — I need a real model before I can answer that, and I won't fake a reply. "
     +(pre?"**RexCoder Mini** is preinstalled on this PC, so one tap and I'm awake — no download. Your message is saved and I'll answer it as soon as the model loads."
-         :"Download **RexCoder Mini** (~570 MB, one time, then offline forever) or add your own API key. Your message is saved and I'll answer it as soon as a model is ready."),
+         :"Download **RexCoder Mini** ("+modelSizeLabel(mini)+", one time, then offline) or add your own API key. Your message is saved and I'll answer it as soon as a model is ready."),
     {actions:[
-      {label:pre?"▶ Load RexCoder Mini (preinstalled ✓)":"⬇ Download RexCoder Mini (~570 MB, one time)",cls:"primary",
+      {label:pre?"▶ Load RexCoder Mini (preinstalled ✓)":"⬇ Download RexCoder Mini ("+modelSizeLabel(mini)+", one time)",cls:"primary",
        fn:function(){selectLocalModel(mini);}},
       {label:"🧠 Choose another model",fn:function(){openModelPicker();}},
       {label:"🔑 Use my API key",fn:function(){openSettings();}}
@@ -1108,11 +1156,59 @@ function probePreinstalledMini(){
     .catch(function(){state.preinstalledMini=false;return false;});
   return state._probePromise;
 }
-async function loadLocalModel(model,onProgress){
+/* navigator.gpu existing is NOT enough — headless/old GPUs expose the API but
+   requestAdapter() returns null. Only a real adapter counts as WebGPU. */
+function hasWebGPU(){return state.webgpu===true;}
+async function detectWebGPU(force){
+  if(state.webgpu!==null&&!force)return state.webgpu;
+  var ok=false;
+  try{
+    if(navigator.gpu&&navigator.gpu.requestAdapter){
+      var adapter=await navigator.gpu.requestAdapter();
+      ok=!!adapter;
+    }
+  }catch(e){ok=false;}
+  state.webgpu=ok;
+  return ok;
+}
+function fmtMB(mb){
+  if(!mb&&mb!==0)return "?";
+  return mb>=1000?(mb/1000).toFixed(1).replace(/\.0$/,"")+" GB":Math.round(mb)+" MB";
+}
+function modelSizeLabel(m){return "≈"+fmtMB(hasWebGPU()?m.gpuMB:m.wasmMB);}
+function errText(err){return (err&&err.message)?String(err.message):String(err);}
+function isQuotaError(err){
+  var t=((err&&err.name)||"")+" "+errText(err);
+  return /quota|storage.*(full|exceeded)|cache.*(put|add|write)|exceeded.*quota/i.test(t);
+}
+/* Ask for persistent storage and check free space BEFORE downloading, so a
+   small cache quota is known up front instead of killing the load at 99%. */
+async function checkStorage(needMB){
+  var info={freeMB:null,quotaMB:null,persisted:null,low:false};
+  try{
+    if(navigator.storage&&navigator.storage.persist){
+      info.persisted=await navigator.storage.persist();
+    }
+  }catch(e){}
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      var est=await navigator.storage.estimate();
+      if(typeof est.quota==="number"){
+        info.quotaMB=est.quota/1048576;
+        info.freeMB=Math.max(0,(est.quota-(est.usage||0))/1048576);
+        info.low=info.freeMB<needMB*1.1;
+      }
+    }
+  }catch(e){}
+  return info;
+}
+async function loadLocalModel(model,onProgress,onStatus){
   if(state.localLoadedId===model.id&&state.localGen)return state.localGen;
+  function status(t){if(onStatus)onStatus(t);}
   /* Transformers.js v3 (ESM build from CDN, loaded on demand so first paint is instant).
      pipeline("text-generation", repo) + passing a messages array makes the library apply
      the model's own chat template via its tokenizer — that is the supported chat path. */
+  status("Loading the Transformers.js runtime…");
   var tf=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/dist/transformers.min.js");
   state.tf=tf;
   if(state.localGen&&state.localLoadedId!==model.id){
@@ -1120,50 +1216,116 @@ async function loadLocalModel(model,onProgress){
     state.localGen=null;state.localLoadedId=null;
     if(state.engine==="local")state.engine="none";
   }
-  var hasGPU=!!(navigator.gpu);
-  /* Aggregate per-file progress into one honest overall percentage. */
-  var files={},maxFrac=0;
-  function progress(p){
-    if(!onProgress||!p)return;
-    if(p.status==="progress"&&p.file&&p.total){
-      files[p.file]={loaded:p.loaded||0,total:p.total};
-      var loaded=0,total=0;
-      Object.keys(files).forEach(function(k){loaded+=files[k].loaded;total+=files[k].total;});
-      var frac=total?loaded/total:0;
-      if(frac>maxFrac)maxFrac=frac;
-      onProgress(Math.min(0.99,maxFrac),p.file);
-    }else if(p.status==="ready"){
-      onProgress(1,"");
-    }
+  var gpu=await detectWebGPU(true);
+  /* Aggregate per-file progress into one honest overall percentage.
+     A fresh tracker per attempt, so a retry never sticks at the old 99%. */
+  function makeProgress(){
+    var files={},maxFrac=0,weightsMsg=false;
+    return function(p){
+      if(!p)return;
+      if(p.status==="progress"&&p.file&&p.total){
+        files[p.file]={loaded:p.loaded||0,total:p.total};
+        var loaded=0,total=0;
+        Object.keys(files).forEach(function(k){loaded+=files[k].loaded;total+=files[k].total;});
+        var frac=total?loaded/total:0;
+        if(frac>maxFrac)maxFrac=frac;
+        if(onProgress)onProgress(Math.min(0.99,maxFrac),p.file);
+        if(maxFrac>=0.99&&!weightsMsg){
+          weightsMsg=true;
+          status("Download complete — loading weights into memory… this can take a few minutes on CPU, please keep this tab open.");
+        }
+      }else if(p.status==="done"&&p.file){
+        status("Downloaded "+p.file+" — loading weights… this can take a few minutes on CPU.");
+      }else if(p.status==="ready"){
+        if(onProgress)onProgress(1,"");
+        status("Model ready ✓");
+      }
+    };
   }
-  var gen=null;
+  function attemptLabel(a){
+    return (a.device==="webgpu"?"WebGPU":"WASM (CPU)")+" "+a.dtype+(a.cache?"":" · no cache");
+  }
+  var tried=[],gen=null,usedAttempt=null;
+  /* 1) Windows app: preinstalled RexCoder Mini next to the exe (q4f16 only). */
   if(model.id==="rexcoder-mini"&&await probePreinstalledMini()){
-    try{
-      tf.env.allowLocalModels=true;
-      tf.env.localModelPath="./models/";
-      tf.env.allowRemoteModels=false;
-      gen=await tf.pipeline("text-generation",model.repo,{
-        dtype:"q4f16", /* onnx/model_q4f16.onnx in the preinstalled folder */
-        device:hasGPU?"webgpu":"wasm",
-        progress_callback:progress
-      });
-      state.localSource="preinstalled";
-    }catch(localErr){
-      gen=null; /* preinstalled copy incomplete — fall through to Hugging Face */
+    var localPlan=gpu?[{device:"webgpu",dtype:"q4f16",cache:false},{device:"wasm",dtype:"q4f16",cache:false}]
+                      :[{device:"wasm",dtype:"q4f16",cache:false}];
+    tf.env.allowLocalModels=true;
+    tf.env.localModelPath="./models/";
+    tf.env.allowRemoteModels=false;
+    for(var li=0;li<localPlan.length&&!gen;li++){
+      var la=localPlan[li];
+      status("Loading the preinstalled model from this PC ("+attemptLabel(la)+")… no download needed.");
+      try{
+        gen=await tf.pipeline("text-generation",model.repo,{
+          dtype:la.dtype,device:la.device,progress_callback:makeProgress()
+        });
+        usedAttempt=la;state.localSource="preinstalled";
+      }catch(localErr){
+        tried.push("preinstalled "+attemptLabel(la)+": "+errText(localErr));
+        gen=null; /* incomplete local copy — fall through to Hugging Face */
+      }
     }
+    if(!gen)status("Preinstalled copy could not load — downloading from Hugging Face instead…");
   }
+  /* 2) Hugging Face with a fallback chain:
+        WebGPU q4f16  →  WASM int8 (q4 for RexAgent, which has no int8 file)
+        →  WASM q8 (last resort). A cache/quota failure retries the SAME
+        device+dtype with the browser cache OFF, so caching can never kill
+        an otherwise-working load — the model just won't persist offline. */
   if(!gen){
+    var needMB=gpu?model.gpuMB:model.wasmMB;
+    status("Checking browser storage (model needs ≈"+fmtMB(needMB)+")…");
+    var storage=await checkStorage(needMB);
+    var useCache=!storage.low;
+    if(storage.low){
+      status("⚠ Low browser storage: ≈"+fmtMB(storage.freeMB)+" free, model needs ≈"+fmtMB(needMB)+
+        ". Loading WITHOUT cache so it still works — it will re-download next visit. Free up space to keep it offline.");
+    }else if(storage.freeMB!==null){
+      status("Storage OK: ≈"+fmtMB(storage.freeMB)+" free"+(storage.persisted?" · persistent storage granted ✓":"")+". Connecting to Hugging Face…");
+    }else{
+      status("Connecting to Hugging Face…");
+    }
+    var plan=[];
+    if(gpu)plan.push({device:"webgpu",dtype:"q4f16",cache:useCache});
+    plan.push({device:"wasm",dtype:model.agent?"q4":"int8",cache:useCache});
+    if(!model.agent)plan.push({device:"wasm",dtype:"q8",cache:useCache});
     tf.env.allowLocalModels=false;
     tf.env.allowRemoteModels=true;
-    tf.env.useBrowserCache=true; /* one-time download, cached for offline use */
-    gen=await tf.pipeline("text-generation",model.repo,{
-      dtype:model.agent?(hasGPU?"q4f16":"q4"):"q4", /* RexAgent: q4f16 on WebGPU, q4 on WASM */
-      device:hasGPU?"webgpu":"wasm",
-      progress_callback:progress
-    });
-    state.localSource="huggingface";
+    var lastErr=null,quotaRetried=false;
+    for(var i=0;i<plan.length&&!gen;i++){
+      var a=plan[i];
+      tf.env.useBrowserCache=a.cache;
+      if(i>0)status("Retrying with "+attemptLabel(a)+"… (previous attempt failed)");
+      else status("Downloading "+model.name+" from Hugging Face ("+attemptLabel(a)+", ≈"+fmtMB(a.device==="webgpu"?model.gpuMB:model.wasmMB)+")…");
+      if(onProgress)onProgress(0,"");
+      try{
+        gen=await tf.pipeline("text-generation",model.repo,{
+          dtype:a.dtype,device:a.device,progress_callback:makeProgress()
+        });
+        usedAttempt=a;state.localSource="huggingface";
+      }catch(err){
+        lastErr=err;gen=null;
+        tried.push(attemptLabel(a)+": "+errText(err));
+        if(a.cache&&isQuotaError(err)&&!quotaRetried){
+          /* Cache is full — same device/dtype again, cache off. Insert next. */
+          quotaRetried=true;
+          plan.splice(i+1,0,{device:a.device,dtype:a.dtype,cache:false});
+          status("⚠ Browser cache is full ("+errText(err)+"). Retrying without cache so the model still loads…");
+        }
+      }
+    }
+    if(!gen){
+      var fail=new Error(errText(lastErr)||"Model failed to load");
+      fail.attempts=tried;
+      fail.quota=isQuotaError(lastErr);
+      throw fail;
+    }
   }
   state.localGen=gen;state.localLoadedId=model.id;state.engine="local";
+  state.localDevice=usedAttempt?usedAttempt.device:null;
+  state.localDtype=usedAttempt?usedAttempt.dtype:null;
+  state.localCached=state.localSource==="preinstalled"?true:!!(usedAttempt&&usedAttempt.cache);
   return gen;
 }
 async function askLocal(prompt,onToken,customMsgs){
@@ -1598,7 +1760,7 @@ function runSlash(text){
     var tokens=Math.round(chars/4),pct=Math.min(100,Math.round(tokens/8192*100));
     addMessage("assistant","**Context usage (estimate)**\n\n- Conversation + files: ~"+tokens.toLocaleString()+" tokens\n- Window: ~8,192 tokens (small on-device models)\n- Used: **"+pct+"%** "+("█".repeat(Math.round(pct/5)))+("░".repeat(20-Math.round(pct/5)))+"\n\n`/clear` starts fresh if it fills up.");
   }else if(cmd==="/status"){
-    addMessage("assistant","**RexCode status**\n\n- Model: **"+(state.engine==="cloud"?state.cloud.model:state.model.name)+"**\n- Engine: "+(state.engine==="local"?(state.localSource==="preinstalled"?"on-device (preinstalled with RexCode Setup, loaded from ./models/)":"on-device (Hugging Face, cached in browser)"):state.engine==="cloud"?"cloud, your own key":"no model loaded yet — real mode: pick RexCoder Mini or add your API key")+"\n- Mode: **"+state.mode+"** (Shift+Tab to cycle)\n- Agent mode: **"+(state.agentMode?"ON - plan, build, run, console check, auto-fix x3":"OFF")+"**\n- Files: "+(state.order.length?state.order.join(", "):"none yet")+"\n- WebGPU: "+(navigator.gpu?"available ✓ (fast)":"not available — WASM fallback (slower)"));
+    addMessage("assistant","**RexCode status**\n\n- Model: **"+(state.engine==="cloud"?state.cloud.model:state.model.name)+"**\n- Engine: "+(state.engine==="local"?(state.localSource==="preinstalled"?"on-device (preinstalled with RexCode Setup, loaded from ./models/)":"on-device (Hugging Face"+(state.localCached?", cached in browser":", loaded without cache — storage too small to save it")+")")+(state.localDevice?" · "+state.localDevice+" "+(state.localDtype||""):""):state.engine==="cloud"?"cloud, your own key":"no model loaded yet — real mode: pick RexCoder Mini or add your API key")+"\n- Mode: **"+state.mode+"** (Shift+Tab to cycle)\n- Agent mode: **"+(state.agentMode?"ON - plan, build, run, console check, auto-fix x3":"OFF")+"**\n- Files: "+(state.order.length?state.order.join(", "):"none yet")+"\n- WebGPU: "+(hasWebGPU()?"adapter found ✓ (fast, q4f16)":"no adapter — WASM/CPU fallback (int8, slower)"));
   }else{
     addMessage("assistant","Unknown command `"+cmd+"`. Try `/help` for the list.");
   }
@@ -1610,19 +1772,20 @@ function closeModal(){$("modalBack").classList.remove("show");}
 $("modalBack").addEventListener("click",function(e){if(e.target===$("modalBack"))closeModal();});
 
 function openModelPicker(){
-  var gpu=!!navigator.gpu;
+  var gpu=hasWebGPU();
   var html="<h3>Choose Rex's brain 🧠</h3><p class=\"sub\">Real AI mode — Rex answers only with a real model. Rex models download once from <b>Hugging Face</b>, cache in your browser, then run <b>on your device</b> — free, private, offline after download. "+
-    (gpu?"WebGPU detected ✓ — fast mode, RexAgent 4B will shine.":"No WebGPU here — WASM fallback will be slower, and RexAgent 4B (~4.0 GB on WASM) may be very slow or run out of memory; RexCoder Mini is your friend.")+"</p>";
+    (gpu?"WebGPU adapter found ✓ — fast mode (q4f16), RexAgent 4B will shine.":"No WebGPU adapter here — Rex uses the WASM/CPU path (int8, slower), and RexAgent 4B (~4.0 GB on WASM) may be very slow or run out of memory; RexCoder Mini is your friend. Latest Chrome/Edge usually enables WebGPU.")+"</p>";
   MODELS.forEach(function(m){
     var loaded=state.localLoadedId===m.id;
+    var failed=state.loadError&&state.loadError.modelId===m.id;
     html+='<button class="model-card'+(m.agent?" agent-card":"")+(state.model.id===m.id&&state.engine!=="cloud"?" sel":"")+'" data-model="'+m.id+'">'
       +'<span class="mi"><b>'+esc(m.name)+'</b>'+(m.badge?'<span class="badge '+m.badgeCls+'">'+m.badge+'</span>':"")
       +'<p>'+esc(m.desc)+'</p>'
-      +(m.warn?'<p class="warn">'+esc(m.warn)+(gpu?" WebGPU detected ✓ — q4f16 fast path.":" No WebGPU on this device — q4 on WASM, expect very slow or out-of-memory; RexCoder Mini or a cloud key is safer here.")+'</p>':"")
-      +'<p class="base">Base: '+esc(m.base)+' via Hugging Face · '+esc(m.repo)+(m.agent?" · Transformers.js q4f16/q4":"")+'</p>'
+      +(m.warn?'<p class="warn">'+esc(m.warn)+(gpu?" WebGPU adapter found ✓ — q4f16 fast path.":" No WebGPU adapter on this device — q4 on WASM, expect very slow or out-of-memory; RexCoder Mini or a cloud key is safer here.")+'</p>':"")
+      +'<p class="base">Base: '+esc(m.base)+' via Hugging Face · '+esc(m.repo)+" · Transformers.js "+(gpu?"q4f16 on WebGPU":(m.agent?"q4":"int8")+" on WASM")+'</p>'
       +'<span class="progress" id="prog-'+m.id+'"><i></i></span>'
-      +'<p class="base" id="progLabel-'+m.id+'">'+(loaded?"✓ Downloaded & ready (cached)":"")+'</p></span>'
-      +'<span class="size">'+esc(m.size)+'<small>'+(loaded?"ready ✓":"one-time download")+'</small></span></button>';
+      +'<p class="base" id="progLabel-'+m.id+'">'+(loaded?"✓ Downloaded & ready"+(state.localCached?" (cached)":" (no cache — re-downloads next visit)"):failed?"⚠ Last load failed: "+esc(state.loadError.message)+" — tap to retry.":"")+'</p></span>'
+      +'<span class="size">'+modelSizeLabel(m)+'<small>'+(loaded?"ready ✓":"one-time download")+'</small></span></button>';
   });
   html+='<button class="model-card'+(state.engine==="cloud"?" sel":"")+'" id="cloudCard"><span class="mi"><b>Cloud model</b><span class="badge cloud">YOUR KEY</span>'
     +'<p>Claude / OpenAI / Gemini with your own API key — strongest quality. Key stays in this tab, sent only to that provider.</p></span>'
@@ -1655,11 +1818,11 @@ function openModelPicker(){
   });
 }
 function openAgentConfirm(m){
-  var gpu=!!navigator.gpu;
+  var gpu=hasWebGPU();
   openModal("<h3>🤖 RexAgent 4B — most powerful · Agent</h3>"
     +'<p class="sub">Base: <b>'+esc(m.base)+'</b> via Hugging Face (<span style="font-family:var(--mono);font-size:11.5px">'+esc(m.repo)+'</span>), Transformers.js '+(gpu?"q4f16 on WebGPU":"q4 on WASM")+'.</p>'
     +'<p class="sub" style="color:var(--amber);font-weight:600">⚠ One-time download of '+(gpu?'~2.9 GB (q4f16)':'~4.0 GB (q4)')+'. Keep this tab open; afterwards it is cached and runs offline on your device.</p>'
-    +'<p class="sub">'+(gpu?"WebGPU detected ✓ — strongly recommended for RexAgent, and you have it.":"<b>No WebGPU on this device.</b> RexAgent will fall back to WASM (q4): very slow, and it may run out of memory. RexCoder Mini (~570 MB) or a cloud key will feel much better here.")+'</p>'
+    +'<p class="sub">'+(gpu?"WebGPU adapter found ✓ — strongly recommended for RexAgent, and you have it.":"<b>No WebGPU adapter on this device.</b> RexAgent will fall back to WASM (q4): very slow, and it may run out of memory. RexCoder Mini ("+modelSizeLabel(miniModel())+") or a cloud key will feel much better here. Latest Chrome/Edge usually enables WebGPU.")+'</p>'
     +'<p class="sub">Agent mode turns on with RexAgent: plan → write files → run preview → read console errors → fix them itself (up to 3 rounds), respecting Manual / Auto-edit / Plan.</p>'
     +'<div class="modal-btns"><button class="btn ghost" id="agentCancel">Cancel</button>'
     +'<button class="btn ghost" id="agentMini">Use RexCoder Mini instead</button>'
@@ -1678,26 +1841,30 @@ async function selectLocalModel(m,opts){
   }
   if(state.loadingModel){toast("A model is already downloading…");return false;}
   state.loadingModel=true;
-  state.loadProgress={name:m.name,pct:0,preinstalled:false};
+  state.loadProgress={name:m.name,modelId:m.id,pct:0,preinstalled:false,phase:"Starting…",startedAt:Date.now()};
   renderSetupCard();updateStatus();
   var preinstalled=m.id==="rexcoder-mini"&&await probePreinstalledMini();
-  state.loadProgress.preinstalled=preinstalled;
-  renderSetupCard();updateStatus();
-  var bar=$("prog-"+m.id),fill=bar?bar.querySelector("i"):null,label=$("progLabel-"+m.id);
-  if(bar)bar.classList.add("show");
-  if(label)label.textContent=preinstalled?"Loading preinstalled model from this PC…":"Connecting to Hugging Face…";
+  if(state.loadProgress){
+    state.loadProgress.preinstalled=preinstalled;
+    state.loadProgress.phase=preinstalled?"Loading preinstalled model from this PC…":"Connecting to Hugging Face…";
+  }
+  renderSetupCard();paintLoadLabels();
   setMood("thinking");
+  /* Heartbeat: tick the elapsed timer + phase every second so a long CPU
+     weight-load (no progress events) never looks frozen. */
+  var heartbeat=setInterval(paintLoadLabels,1000);
   try{
     await loadLocalModel(m,function(frac,file){
-      var pct=Math.round(frac*100);
-      if(state.loadProgress)state.loadProgress.pct=pct;
-      updateStatus();
-      if(fill)fill.style.width=pct+"%";
-      if(label)label.textContent=(preinstalled?"Loading ":"Downloading ")+m.name+"… "+pct+"%"+(file?" · "+file:"");
-      var sFill=$("setupProgFill"),sLabel=$("setupProgLabel");
-      if(sFill)sFill.style.width=pct+"%";
-      if(sLabel)sLabel.textContent=pct+"% — keep this tab open. "+(preinstalled?"Loading the preinstalled model from this PC, no download needed.":"One-time download from Hugging Face; after this Rex runs offline on your device.");
+      if(state.loadProgress){
+        state.loadProgress.pct=Math.round(frac*100);
+        if(file&&frac<0.99)state.loadProgress.phase="Downloading "+file+"…";
+      }
+      paintLoadLabels();
+    },function(phase){
+      if(state.loadProgress)state.loadProgress.phase=phase;
+      paintLoadLabels();
     });
+    clearInterval(heartbeat);
     state.loadingModel=false;state.loadProgress=null;
     if(m.agent)setAgentMode(true);
     setMood("happy",2200);updateStatus();closeModal();renderSetupCard();
@@ -1705,19 +1872,24 @@ async function selectLocalModel(m,opts){
     if(state.activeChat&&state.activeChat.messages.length&&!state.pendingPrompt){
       addMessage("assistant",state.localSource==="preinstalled"
         ?"🧠 **"+m.name+" is awake!** Loaded from the preinstalled copy on this PC — no download needed, and I run fully offline. Ask me to build anything."
-        :"🧠 **"+m.name+" is awake!** Downloaded from Hugging Face and cached — from now on I run fully on your device, even offline."+(m.agent?" 🤖 **Agent mode is ON**: I plan, write files, run the preview, read console errors and fix them myself (up to 3 rounds).":"")+" Ask me to build anything.");
+        :"🧠 **"+m.name+" is awake!** "+(state.localCached
+            ?"Downloaded from Hugging Face and cached — from now on I run fully on your device, even offline."
+            :"Loaded from Hugging Face **without cache** (browser storage was too small to save it) — I work now, but will re-download next visit. Free up space to keep me offline.")
+          +(m.agent?" 🤖 **Agent mode is ON**: I plan, write files, run the preview, read console errors and fix them myself (up to 3 rounds).":"")+" Ask me to build anything.");
     }
     runPendingPrompt();
     return true;
   }catch(err){
+    clearInterval(heartbeat);
     state.loadingModel=false;state.loadProgress=null;
-    var msg=(err&&err.message?err.message:String(err));
-    state.loadError={modelId:m.id,message:"Could not load "+m.name+": "+msg+" — check your connection and free storage, then retry."+(m.agent?" RexAgent is ~2.9–4.0 GB and needs lots of memory"+(navigator.gpu?".":"; without WebGPU it may be too slow or run out of memory — RexCoder Mini or a cloud key will work better on this device."): "")};
+    var msg=errText(err);
+    state.loadError={modelId:m.id,message:msg,attempts:(err&&err.attempts)||null,
+      quota:!!(err&&err.quota)||isQuotaError(err)};
     if(!state.localGen&&state.engine==="local")state.engine="none";
     setMood("idle");updateStatus();renderSetupCard();
-    if(label)label.textContent="⚠ "+state.loadError.message+" Tap this card to retry.";
-    if(fill)fill.style.width="0";
-    toast("Model failed to load — retry from the setup card");
+    var label=$("progLabel-"+m.id);
+    if(label)label.textContent="⚠ Failed: "+msg+" — tap this card to retry.";
+    toast(m.name+" failed: "+(msg.length>90?msg.slice(0,90)+"…":msg));
     return false;
   }
 }
@@ -1839,6 +2011,8 @@ function init(){
 
   newChat(true);
   renderFiles();syncEditor();setMode("manual");updateAgentBtn();updateStatus();renderSetupCard();resetSleep();
+  /* Real WebGPU check (adapter, not just API presence) — re-render sizes/labels once known. */
+  detectWebGPU().then(function(){if(!state.loadingModel){renderSetupCard();updateStatus();}});
   /* Windows app: RexCoder Mini is preinstalled next to the exe — probe and
      auto-load it so RexCode is real out of the box. On the web the probe
      simply fails and the setup card offers the one-time download. */
