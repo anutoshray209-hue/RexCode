@@ -124,6 +124,17 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .icon-btn:hover{background:var(--panel2);color:var(--cyan)}
 #modeBtn{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--amber);min-height:32px}
 #modeBtn.auto{color:var(--green)}#modeBtn.plan{color:var(--violet)}
+#agentBtn{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--faint);min-height:32px;white-space:nowrap}
+#agentBtn.on{color:#fdba74;border-color:rgba(251,146,60,.55);background:rgba(251,146,60,.1)}
+.agent-log{background:var(--panel);border:1px solid rgba(251,146,60,.4);border-radius:14px;padding:13px 16px}
+.agent-log h4{margin:0 0 8px;font-size:13.5px;color:#fdba74}
+.agent-steps{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);line-height:1.5}
+.agent-steps li{padding:2.5px 0;display:flex;gap:9px;align-items:flex-start;word-break:break-word}
+.agent-steps .ic{flex:0 0 auto;width:18px;text-align:center}
+.agent-steps li.doing{color:var(--text)}
+.agent-steps li.done{color:var(--faint)}
+.agent-steps li.err{color:var(--red)}
+.agent-steps li.fix{color:var(--amber)}
 #attachLabel{font-size:12px;color:var(--cyan);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
 #sendBtn{margin-left:auto;width:39px;height:39px;border-radius:12px;background:var(--grad);color:#04121f;font-size:18px;font-weight:900;display:grid;place-items:center;flex:0 0 auto}
 #sendBtn:disabled{opacity:.35;cursor:default}
@@ -164,7 +175,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 #previewFrame{flex:1;border:0;background:#fff;width:100%}
 #consoleWrap{flex:1;display:none;flex-direction:column;min-height:0;background:#0a0f1e}
 #consoleOut{flex:1;overflow-y:auto;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.65}
-#consoleOut .log{color:#c7d7f5}#consoleOut .warn{color:var(--amber)}#consoleOut .err{color:var(--red)}
+#consoleOut .log{color:#c7d7f5}#consoleOut .warn{color:var(--amber)}#consoleOut .err,#consoleOut .error{color:var(--red)}
 #consoleOut .cmd{color:var(--cyan)}#consoleOut .sys{color:var(--faint)}
 #consoleRow{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
 #consoleRow span{color:var(--cyan);font-family:var(--mono)}
@@ -184,6 +195,9 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 .badge.star{background:rgba(251,191,36,.16);color:var(--amber)}
 .badge.fast{background:rgba(52,211,153,.14);color:var(--green)}
 .badge.cloud{background:rgba(129,140,248,.16);color:var(--violet)}
+.badge.agent{background:linear-gradient(135deg,rgba(251,146,60,.28),rgba(129,140,248,.28));color:#fdba74;border:1px solid rgba(251,146,60,.45)}
+.model-card.agent-card{border-color:rgba(251,146,60,.55);background:linear-gradient(135deg,rgba(251,146,60,.07),rgba(129,140,248,.07))}
+.model-card .warn{color:var(--amber)!important;font-weight:600}
 .model-card p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
 .model-card .base{color:var(--faint);font-size:11px;font-family:var(--mono)}
 .model-card .size{font-family:var(--mono);font-size:12px;color:var(--cyan);white-space:nowrap;text-align:right}
@@ -252,6 +266,8 @@ input,textarea,select{font-family:inherit;color:var(--text)}
 #setupCard .badge.star{background:rgba(251,191,36,.16);color:var(--amber)}
 #setupCard .badge.fast{background:rgba(52,211,153,.14);color:var(--green)}
 #setupCard .badge.cloud{background:rgba(129,140,248,.16);color:var(--violet)}
+#setupCard .badge.agent{background:linear-gradient(135deg,rgba(251,146,60,.28),rgba(129,140,248,.28));color:#fdba74;border:1px solid rgba(251,146,60,.45)}
+.setup-row.agent-row{border-color:rgba(251,146,60,.55);background:linear-gradient(135deg,rgba(251,146,60,.07),rgba(129,140,248,.07))}
 #setupCard .base{color:var(--faint);font-size:11px;font-family:var(--mono)}
 .setup-row:hover{border-color:var(--cyan)}
 .setup-row.recommended{border-color:var(--amber);background:rgba(251,191,36,.06)}
@@ -293,6 +309,8 @@ input,textarea,select{font-family:inherit;color:var(--text)}
   .top-btn .lbl{display:none}
   .top-btn{padding:8px 10px}
   #modelBtn{padding:7px 10px;font-size:13px;max-width:52vw}
+  #attachLabel{display:none}
+  #agentBtn{padding:6px 9px}
   #modelName{overflow:hidden;text-overflow:ellipsis}
   #modelBadge{display:none}
   #topbar{padding:9px 11px;gap:6px}
@@ -340,7 +358,7 @@ input,textarea,select{font-family:inherit;color:var(--text)}
         <div id="welcomeLogo" role="img" aria-label="RexCode logo"></div>
         <div class="rexy-stage" id="rexyStage" data-mood="idle"></div>
         <h2>Hi, I'm <span>Rex</span>. Real AI mode 🦖</h2>
-        <p>I write real code with a real model running on your device (or your own cloud key) — never canned replies. Pick a model to start; <b>RexCoder Mini</b> is the recommended starter.</p>
+        <p>I write real code with a real model running on your device (or your own cloud key) — never canned replies. <b>RexAgent 4B</b> is the most powerful small agent (plans, builds, runs, fixes errors); <b>RexCoder Mini</b> is the light recommended starter.</p>
         <div id="setupCard"></div>
         <p class="chips-label">Then ask Rex to build</p>
         <div class="chips" id="chips"></div>
@@ -360,16 +378,18 @@ input,textarea,select{font-family:inherit;color:var(--text)}
         <div class="composer-row">
           <button class="icon-btn" id="attachBtn" title="Attach a project file as context (@)">＠</button>
           <button id="modeBtn" title="Permission mode — Shift+Tab to cycle">● Manual</button>
+          <button id="agentBtn" class="on" title="Agent mode: plan → write files → run preview → check console → fix errors (up to 3 rounds)">🤖 Agent On</button>
           <span id="attachLabel"></span>
           <button id="sendBtn" title="Send (Enter)" aria-label="Send">↑</button>
         </div>
       </div>
-      <div id="hint"><code>/help</code> commands · <code>@file</code> attach context · <code>!run</code> run project · <code>Shift+Tab</code> mode · <code>Esc</code> stop</div>
+      <div id="hint"><code>/help</code> commands · <code>/agent</code> agent mode · <code>@file</code> attach · <code>!run</code> run · <code>Shift+Tab</code> mode · <code>Esc</code> stop</div>
     </div>
 
     <div id="statusbar">
       <span>model <b id="stModel">none</b></span>
       <span>mode <b id="stMode">Manual</b></span>
+      <span>agent <b id="stAgent">on</b></span>
       <span>context <b id="stCtx">0%</b></span>
       <span>files <b id="stFiles">0</b></span>
       <span id="stEngine"><b>No model loaded</b></span>
@@ -483,6 +503,7 @@ function logoSVG(uid){
 }
 /* ================= data ================= */
 var MODELS=[
+ {id:"rexagent-4b",name:"RexAgent 4B",badge:"Most powerful · Agent",badgeCls:"agent",size:"≈2.9 GB",repo:"onnx-community/Qwen3-4B-Instruct-2507-ONNX",base:"Qwen3-4B-Instruct-2507",agent:true,desc:"The most powerful Rex model — a small agent that plans, writes files, runs the preview, reads console errors and fixes them itself (up to 3 rounds). Best coding + reasoning of any on-device Rex.",warn:"⚠ ~2.9 GB one-time download on WebGPU (q4f16), ~4.0 GB on WASM (q4). WebGPU strongly recommended — without it, it will be very slow and may run out of memory."},
  {id:"rexcoder-15",name:"RexCoder 1.5B",badge:"BEST CODING",badgeCls:"star",size:"≈1.0 GB",repo:"onnx-community/Qwen2.5-Coder-1.5B-Instruct",base:"Qwen2.5-Coder-1.5B-Instruct",desc:"Best small coding brain. Writes complete files, games and websites right on your device."},
  {id:"rexcoder-mini",name:"RexCoder Mini 0.5B",badge:"★ RECOMMENDED STARTER",badgeCls:"fast",size:"≈570 MB",repo:"onnx-community/Qwen2.5-Coder-0.5B-Instruct",base:"Qwen2.5-Coder-0.5B-Instruct",desc:"Recommended starter: smallest and fastest, great on phones. Preinstalled in the RexCode Windows app."},
  {id:"rexgem",name:"RexGem 1B",badge:"",badgeCls:"",size:"≈800 MB",repo:"onnx-community/gemma-3-1b-it-ONNX",base:"Gemma 3 1B IT",desc:"Google's Gemma family — friendly chat plus decent code."},
@@ -532,7 +553,7 @@ var $=function(id){return document.getElementById(id);};
 var state={
   files:{}, order:[], activeFile:null, openTabs:[],
   mode:"manual", /* manual | auto | plan */
-  model:MODELS[1], engine:"none", /* none | local | cloud — real mode: no model, no replies */
+  model:MODELS[2], engine:"none", agentMode:true, /* none | local | cloud — real mode: no model, no replies */
   localGen:null, localLoadedId:null, loadingModel:false, localSource:null,
   tf:null, localStopper:null, pendingPrompt:null, loadProgress:null, loadError:null,
   preinstalledMini:null, _probePromise:null, /* Windows Setup.exe ships RexCoder Mini in ./models/ */
@@ -826,6 +847,7 @@ function engineReady(){
 function miniModel(){return MODELS.filter(function(m){return m.id==="rexcoder-mini";})[0];}
 function updateStatus(){
   $("stMode").textContent=state.mode==="manual"?"Manual":state.mode==="auto"?"Auto-edit":"Plan";
+  var stA=$("stAgent");if(stA)stA.textContent=state.agentMode?"on":"off";
   $("stFiles").textContent=state.order.length;
   var chars=0;
   if(state.activeChat)state.activeChat.messages.forEach(function(m){chars+=m.text.length;});
@@ -871,7 +893,7 @@ function renderSetupCard(){
     return;
   }
   var pre=state.preinstalledMini===true;
-  var ordered=[miniModel()].concat(MODELS.filter(function(m){return m.id!=="rexcoder-mini";}));
+  var ordered=[MODELS[0],miniModel()].concat(MODELS.filter(function(m){return m.id!=="rexagent-4b"&&m.id!=="rexcoder-mini";})); /* RexAgent first, Mini starter second */
   var html="<h3>Real AI mode — pick a model to start</h3>"
     +'<p class="setup-sub">Rex only answers with a real model — no canned replies, ever. On-device models download once from Hugging Face, cache in your browser, then run offline and private.</p>';
   if(state.loadError){
@@ -880,12 +902,13 @@ function renderSetupCard(){
   ordered.forEach(function(m){
     var isMini=m.id==="rexcoder-mini";
     var go=isMini?(pre?"Load RexCoder Mini — preinstalled ✓":"Download RexCoder Mini (~570 MB, one time)")
-                 :("Download · "+m.size);
-    html+='<button class="setup-row'+(isMini?" recommended":"")+'" data-setup-model="'+m.id+'">'
+                 :(m.agent?("Download · "+m.size+" ⚠"):("Download · "+m.size));
+    html+='<button class="setup-row'+(isMini?" recommended":m.agent?" agent-row":"")+'" data-setup-model="'+m.id+'">'
       +'<span class="mi"><b>'+esc(m.name)+'</b>'+(m.badge?'<span class="badge '+m.badgeCls+'">'+esc(m.badge)+"</span>":"")
       +(isMini&&pre?'<span class="badge fast">PREINSTALLED ✓</span>':"")
       +"<p>"+esc(m.desc)+"</p>"
-      +'<p class="base">Base: '+esc(m.base)+" · "+esc(m.size)+"</p></span>"
+      +(m.warn?'<p style="color:var(--amber);font-weight:600">'+esc(m.warn)+(navigator.gpu?" WebGPU detected ✓":" No WebGPU on this device — expect it to be very slow.")+"</p>":"")
+      +'<p class="base">Base: '+esc(m.base)+" · "+esc(m.size)+(m.agent?" · q4f16 on WebGPU / q4 on WASM":"")+"</p></span>"
       +'<span class="go'+(isMini?"":" ghostgo")+'">'+esc(go)+"</span></button>";
   });
   html+='<button class="setup-row" id="setupCloud"><span class="mi"><b>Cloud model — your own key</b>'
@@ -1009,6 +1032,10 @@ function proposeFiles(files,summary){
     no.addEventListener("click",function(){finish("✕ Rejected — files unchanged",null);});
     btns.appendChild(yes);btns.appendChild(always);btns.appendChild(no);
     card.appendChild(btns);
+    var stopWatch=setInterval(function(){
+      if(state.busy&&state.stopFlag){clearInterval(stopWatch);finish("■ Stopped — files unchanged",null);}
+    },200);
+    var _finish=finish;finish=function(label,applied){clearInterval(stopWatch);_finish(label,applied);};
     wrap.querySelector(".msg-body").appendChild(card);
     scrollMsgs();setTimeout(scrollMsgs,120);setTimeout(scrollMsgs,450);
   });
@@ -1130,7 +1157,7 @@ async function loadLocalModel(model,onProgress){
     tf.env.allowRemoteModels=true;
     tf.env.useBrowserCache=true; /* one-time download, cached for offline use */
     gen=await tf.pipeline("text-generation",model.repo,{
-      dtype:"q4",
+      dtype:model.agent?(hasGPU?"q4f16":"q4"):"q4", /* RexAgent: q4f16 on WebGPU, q4 on WASM */
       device:hasGPU?"webgpu":"wasm",
       progress_callback:progress
     });
@@ -1139,9 +1166,9 @@ async function loadLocalModel(model,onProgress){
   state.localGen=gen;state.localLoadedId=model.id;state.engine="local";
   return gen;
 }
-async function askLocal(prompt,onToken){
+async function askLocal(prompt,onToken,customMsgs){
   var gen=state.localGen;
-  var msgs=chatHistoryForModel(8);
+  var msgs=customMsgs||chatHistoryForModel(8);
   if(!msgs.length||msgs[msgs.length-1].content!==prompt)msgs.push({role:"user",content:prompt});
   var partial="",streamer=null;
   if(state.tf&&state.tf.TextStreamer&&gen.tokenizer){
@@ -1150,7 +1177,7 @@ async function askLocal(prompt,onToken){
       callback_function:function(text){partial+=text;if(onToken)onToken(partial);}
     });
   }
-  var opts={max_new_tokens:1400,do_sample:false};
+  var opts={max_new_tokens:(state.model&&state.model.agent)?2200:1400,do_sample:false};
   if(streamer)opts.streamer=streamer;
   if(state.tf&&state.tf.InterruptableStoppingCriteria){
     state.localStopper=new state.tf.InterruptableStoppingCriteria();
@@ -1196,10 +1223,10 @@ function createStreamBubble(){
     remove:function(){wrap.remove();}
   };
 }
-async function askCloud(prompt){
+async function askCloud(prompt,customMsgs){
   var c=state.cloud;
   state.abort=new AbortController();
-  var msgs=chatHistoryForModel(12);
+  var msgs=customMsgs||chatHistoryForModel(12);
   if(!msgs.length||msgs[msgs.length-1].content!==prompt)msgs.push({role:"user",content:prompt});
   var system=msgs.filter(function(m){return m.role==="system";}).map(function(m){return m.content;}).join("\n\n");
   var convo=msgs.filter(function(m){return m.role!=="system";});
@@ -1236,68 +1263,259 @@ function planOutline(prompt){
   return ["Understand the request: \u201c"+prompt.slice(0,80)+"\u201d",
     "Design the file layout (index.html, style.css, script.js)",
     "Write complete files and apply them (with your permission)",
-    "Run the preview and check the console"];
+    "Run the preview and check the console",
+    "Fix any console errors automatically (up to 3 rounds)"];
+}
+/* Plan mode only plans — nothing is written until the user approves. */
+function showPlan(prompt){
+  var steps=planOutline(prompt);
+  addMessage("assistant","**Plan** (Plan mode — nothing will be written yet):\n\n"+steps.map(function(s,i){return "- **Step "+(i+1)+":** "+s;}).join("\n"),{
+    actions:[{label:"✓ Approve plan & build",cls:"primary",fn:function(btn){
+        btn.disabled=true;btn.textContent="✓ Approved";
+        setMode("manual"); /* file changes still ask first */
+        executeRequest(prompt,{planApproved:true});
+      }},
+      {label:"✕ Cancel",fn:function(btn){btn.disabled=true;addMessage("assistant","Plan cancelled. Switch mode with **Shift+Tab** whenever you're ready.");}}]});
+}
+function updateAgentBtn(){
+  var b=$("agentBtn");if(!b)return;
+  b.textContent=state.agentMode?"🤖 Agent On":"🤖 Agent Off";
+  b.className=state.agentMode?"on":"";
+  b.id="agentBtn";
+}
+function setAgentMode(on,announce){
+  state.agentMode=!!on;updateAgentBtn();updateStatus();
+  if(announce)toast(state.agentMode?"🤖 Agent mode ON — plan → build → run → check console → auto-fix":"Agent mode OFF — single reply, no auto-fix loop");
+}
+/* Live agent step log inside the chat, with Rexy in coding mood. */
+function createAgentLog(title){
+  var wrap=document.createElement("div");wrap.className="msg-wrap";
+  wrap.innerHTML='<div class="msg"><div class="avatar" data-mood="coding">'+rexySVG()+'</div></div>';
+  var body=document.createElement("div");body.className="msg-body";
+  var box=document.createElement("div");box.className="agent-log";
+  var h=document.createElement("h4");h.textContent=title;box.appendChild(h);
+  var ul=document.createElement("ul");ul.className="agent-steps";box.appendChild(ul);
+  body.appendChild(box);
+  wrap.querySelector(".msg").appendChild(body);
+  $("msgList").appendChild(wrap);scrollMsgs();
+  var ICON={doing:"▶",done:"✓",err:"⚠",fix:"🔧",stop:"■",info:"·"};
+  return {
+    step:function(text,cls){
+      var li=document.createElement("li");li.className=cls||"doing";
+      var ic=document.createElement("span");ic.className="ic";ic.textContent=ICON[li.className]||"▶";
+      var tx=document.createElement("span");tx.textContent=text;
+      li.appendChild(ic);li.appendChild(tx);ul.appendChild(li);scrollMsgs();
+      return li;
+    },
+    mark:function(li,cls,text){
+      if(!li)return;li.className=cls||"done";
+      li.querySelector(".ic").textContent=ICON[li.className]||"✓";
+      if(text)li.children[1].textContent=text;
+      scrollMsgs();
+    }
+  };
+}
+function filesContextForAgent(){
+  var budget=(state.engine==="cloud"||(state.model&&state.model.agent))?24000:9000;
+  if(!state.order.length)return "Current project: no files yet.";
+  var per=Math.max(1200,Math.floor(budget/state.order.length)),parts=[];
+  state.order.forEach(function(name){
+    var content=state.files[name];
+    if(content.length>per)content=content.slice(0,per)+"\n…(truncated)";
+    parts.push("```"+name+"\n"+content+"\n```");
+  });
+  return "Current project files:\n"+parts.join("\n");
+}
+var AGENT_SYSTEM="\n\nAGENT MODE: You are in a multi-step agent loop. First give a short plan (3-5 bullets), then output the COMPLETE files. "
+  +"After your files are applied, RexCode runs the preview and sends you any console errors; if that happens, reply with the complete corrected files only (plus one line on what you fixed).";
+function agentMessages(prompt){
+  var msgs=[{role:"system",content:SYSTEM_PROMPT+AGENT_SYSTEM}];
+  var ctx=projectContext();if(ctx)msgs.push({role:"system",content:ctx});
+  var hist=state.activeChat.messages.slice(-6);
+  if(hist.length&&hist[hist.length-1].role==="user"&&hist[hist.length-1].text===prompt)hist.pop();
+  hist.forEach(function(m){msgs.push({role:m.role==="user"?"user":"assistant",content:String(m.text).slice(0,1500)});});
+  msgs.push({role:"user",content:prompt+"\n\n"+filesContextForAgent()});
+  return msgs;
+}
+async function askModel(msgs,prompt){
+  if(state.engine==="local"&&state.localGen){
+    var bubble=createStreamBubble();
+    try{return await askLocal(prompt,function(partial){bubble.update(partial);},msgs);}
+    finally{bubble.remove();}
+  }
+  return await askCloud(prompt,msgs);
+}
+function sleepInterruptible(ms){
+  return new Promise(function(resolve){
+    var waited=0;
+    var iv=setInterval(function(){
+      waited+=100;
+      if(state.stopFlag||waited>=ms){clearInterval(iv);resolve();}
+    },100);
+  });
+}
+function collectPreviewErrors(mark){
+  var seen={},errors=[];
+  consoleLines.slice(mark).forEach(function(l){
+    if((l.kind==="err"||l.kind==="error")&&l.text&&!seen[l.text]){seen[l.text]=1;errors.push(l.text);}
+  });
+  return errors.slice(0,5);
+}
+/* AGENT MODE loop: 1 plan → 2 create/edit files → 3 run preview →
+   4 read console errors → 5 fix automatically (max 3 rounds) → 6 report.
+   Manual asks before every file change; Plan never reaches here unapproved. */
+async function executeAgent(prompt,opts){
+  state.busy=true;state.stopFlag=false;
+  var modelName=state.engine==="cloud"?state.cloud.model:state.model.name;
+  var todos=["Plan the build","Create / edit files","Run the preview","Check console errors","Fix errors (up to 3 rounds)","Report done"];
+  showWork("🤖 Rex Agent is planning…",todos);todoStep(0);
+  setMood("thinking");
+  var log=createAgentLog("🤖 Rex Agent · "+modelName+" · "+(state.mode==="auto"?"Auto-edit":"Manual — asks before file changes"));
+  var finalMood="idle",appliedAll=[];
+  try{
+    var planLi=log.step("1. Plan","doing");
+    planOutline(prompt).forEach(function(s){log.step(s,"info");});
+    await sleepInterruptible(250);
+    if(state.stopFlag)throw {stopped:true};
+    log.mark(planLi,"done","1. Plan ready");
+    todoStep(1);$("verbText").textContent="Rex is coding…";setMood("coding");
+    var writeLi=log.step("2. Create / edit files — asking "+modelName+"…","doing");
+    var reply=await askModel(agentMessages(prompt),prompt);
+    var firstNote="";
+    for(var round=0;round<=3;round++){
+      if(state.stopFlag)throw {stopped:true};
+      if(reply==null||!String(reply).trim()){
+        log.mark(writeLi,"err","2. The model returned an empty reply");
+        addMessage("assistant","⚠ The model returned an empty reply. Small on-device models sometimes do that — try rephrasing, RexAgent 4B, or your own API key.",{
+          actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt,opts);}}]});
+        return;
+      }
+      var files=parseFileBlocks(reply),note=stripFileBlocks(reply);
+      if(round===0)firstNote=note;
+      var names=Object.keys(files);
+      if(!names.length){
+        if(round===0){
+          log.mark(writeLi,"done","2. No file changes needed — answering directly");
+          todoStep(5);
+          addMessage("assistant",note||reply);
+        }else{
+          log.mark(writeLi,"err","Fix round "+round+": model sent no corrected files");
+          addMessage("assistant","⚠ I found console errors but the model didn't send corrected files, so I stopped instead of guessing. The errors are in the **Console** tab — ask me to fix them, or try RexAgent 4B / a cloud key.");
+        }
+        return;
+      }
+      log.mark(writeLi,"done","2. "+(round===0?"Wrote ":"Fix round "+round+" wrote ")+names.join(", ")+
+        (state.mode==="manual"?" — waiting for your permission below":" — applying (Auto-edit)"));
+      var applied=await proposeFiles(files,(round===0?"write ":"fix (round "+round+") ")+names.join(", "));
+      if(state.stopFlag)throw {stopped:true};
+      if(!applied){
+        log.step("File changes rejected — nothing was changed","stop");
+        addMessage("assistant","No problem — nothing was changed. Tell me what to do differently.");
+        return;
+      }
+      applied.forEach(function(n){if(appliedAll.indexOf(n)<0)appliedAll.push(n);});
+      log.step("Applied: "+applied.join(", "),"done");
+      todoStep(2);$("verbText").textContent="🤖 Running the preview…";setMood("coding");
+      var runLi=log.step("3. Run preview","doing");
+      var mark=consoleLines.length;
+      runPreview(false);
+      if(window.innerWidth>820)setPanelTab("preview"); /* on phones stay in chat to watch the agent */
+      await sleepInterruptible(1100);
+      if(state.stopFlag)throw {stopped:true};
+      log.mark(runLi,"done","3. Preview running");
+      todoStep(3);
+      var errors=collectPreviewErrors(mark);
+      if(!errors.length){
+        log.step("4. Console check — no errors ✓","done");
+        todoStep(5);
+        log.step("6. Done — "+appliedAll.join(", ")+" ready"+(round?" (fixed in "+round+" round"+(round>1?"s":"")+")":""),"done");
+        finalMood="happy";
+        addMessage("assistant",(firstNote?firstNote+"\n\n":"")+"✅ **Agent done!** "+appliedAll.map(function(n){return "`"+n+"`";}).join(", ")+
+          " ready — preview ran with **no console errors**"+(round?" after "+round+" auto-fix round"+(round>1?"s":""):"")+
+          ". Check the **Preview** tab, tweak in **Code**, or hit ⬇ Download for the zip.",{chips:appliedAll});
+        clog("sys","▶ Agent preview OK ("+appliedAll.join(", ")+")");
+        return;
+      }
+      log.step("4. Console errors found: "+errors.join(" | "),"err");
+      errors.forEach(function(e){clog("err","🤖 agent saw: "+e);});
+      if(round===3){
+        log.step("5. Still failing after 3 fix rounds — stopping honestly","err");
+        todoStep(5);
+        addMessage("assistant","⚠ **Agent report:** I applied "+appliedAll.map(function(n){return "`"+n+"`";}).join(", ")+
+          " and tried 3 auto-fix rounds, but the preview still reports:\n\n"+errors.map(function(e){return "- `"+e+"`";}).join("\n")+
+          "\n\nThe files are in the **Code** tab and errors in **Console**. A bigger brain (RexAgent 4B or your cloud key) usually cracks these.",{chips:appliedAll});
+        return;
+      }
+      todoStep(4);$("verbText").textContent="🔧 Fixing errors (round "+(round+1)+"/3)…";setMood("coding");
+      writeLi=log.step("5. Fix round "+(round+1)+"/3 — sending the errors back to "+modelName+"…","fix");
+      var fixMsgs=[{role:"system",content:SYSTEM_PROMPT+AGENT_SYSTEM},
+        {role:"user",content:prompt},
+        {role:"assistant",content:String(reply).slice(0,12000)},
+        {role:"user",content:"The preview console reported these errors:\n"+errors.map(function(e){return "- "+e;}).join("\n")+
+          "\n\nFix them and reply with the COMPLETE corrected file(s) in fenced blocks named by filename, plus one line on what you fixed.\n\n"+filesContextForAgent()}];
+      reply=await askModel(fixMsgs,"Fix the console errors");
+    }
+  }catch(err){
+    if((err&&err.stopped)||(err&&err.name==="AbortError")||state.stopFlag){
+      log.step("■ Stopped by you — agent loop interrupted","stop");
+      addMessage("assistant","■ Stopped. Rexy is catching his breath 🦖"+(appliedAll.length?" Files applied so far: "+appliedAll.join(", ")+".":""));
+    }else{
+      log.step("⚠ Agent hit a problem: "+(err&&err.message?err.message:String(err)),"err");
+      addMessage("assistant","⚠ Something went wrong: "+(err&&err.message?err.message:String(err))+"\n\nCheck your connection / API key / model, then retry.",{
+        actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt,opts);}}]});
+    }
+  }finally{
+    hideWork();state.busy=false;
+    if(finalMood==="happy")setMood("happy",2400);else setMood("idle");
+    updateStatus();
+  }
 }
 async function executeRequest(prompt,opts){
   opts=opts||{};
   if(state.busy)return;
   if(!engineReady()){showSetupInChat(prompt);return;}
+  if(state.mode==="plan"&&!opts.planApproved){showPlan(prompt);return;}
+  if(state.agentMode)return executeAgent(prompt,opts);
+  /* Agent off: single reply, still respecting Manual/Auto-edit. */
   state.busy=true;state.stopFlag=false;
   setMood("thinking");
-  var todos=["Understand the request","Write the code","Apply files","Run preview"];
-  showWork(VERBS[Math.floor(Math.random()*3)],todos);todoStep(0);
-  var streamBubble=null;
+  showWork(VERBS[Math.floor(Math.random()*3)],["Understand the request","Write the code","Apply files","Run preview"]);todoStep(0);
   try{
-    await new Promise(function(r){setTimeout(r,250);});
+    await sleepInterruptible(250);
     if(state.stopFlag)throw {stopped:true};
     todoStep(1);$("verbText").textContent="Rex is coding…";
-    var reply=null,files=null,note="";
-    if(state.engine==="local"&&state.localGen){
-      streamBubble=createStreamBubble();
-      reply=await askLocal(prompt,function(partial){streamBubble.update(partial);});
-      streamBubble.remove();streamBubble=null;
-    }else if(state.engine==="cloud"&&state.cloud.key){
-      reply=await askCloud(prompt);
-    }
+    var reply=await askModel(chatHistoryForModel(10),prompt);
     if(state.stopFlag)throw {stopped:true};
     if(reply==null||!String(reply).trim()){
-      hideWork();state.busy=false;setMood("idle");
       addMessage("assistant","⚠ The model returned an empty reply. Small on-device models sometimes do that — try rephrasing, or a bigger model / your own API key.",{
-        actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt);}}]});
+        actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt,opts);}}]});
       return;
     }
-    files=parseFileBlocks(reply);
-    note=stripFileBlocks(reply);
-    if(!Object.keys(files).length){
-      hideWork();state.busy=false;setMood("idle");
-      addMessage("assistant",note||reply);
-      return;
-    }
+    var files=parseFileBlocks(reply),note=stripFileBlocks(reply);
+    if(!Object.keys(files).length){addMessage("assistant",note||reply);return;}
     todoStep(2);setMood("coding");
     var applied=await proposeFiles(files,"write "+Object.keys(files).join(", "));
     todoStep(3);
-    hideWork();state.busy=false;
     if(applied){
-      runPreview(false);
-      setMood("happy",2400);
+      runPreview(false);setMood("happy",2400);
       addMessage("assistant",(note?note+"\n\n":"")+"Done! "+applied.map(function(n){return "`"+n+"`";}).join(", ")+" ready — check the **Preview** tab, tweak in **Code**, or hit ⬇ Download for the zip.",{chips:applied});
       if(window.innerWidth<=820)setMobileTab("preview");else setPanelTab("preview");
       clog("sys","▶ Preview refreshed ("+applied.join(", ")+")");
     }else{
-      setMood("idle");
       addMessage("assistant","No problem — nothing was changed. Tell me what to do differently.");
     }
   }catch(err){
-    if(streamBubble)streamBubble.remove();
-    hideWork();state.busy=false;setMood("idle");
-    if((err&&err.stopped)||(err&&err.name==="AbortError")){
+    if((err&&err.stopped)||(err&&err.name==="AbortError")||state.stopFlag){
       addMessage("assistant","■ Stopped. Rexy is catching his breath 🦖");
     }else{
       addMessage("assistant","⚠ Something went wrong: "+(err&&err.message?err.message:String(err))+"\n\nCheck your connection / API key / model, then retry.",{
-        actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt);}}]});
+        actions:[{label:"↻ Retry",cls:"primary",fn:function(){executeRequest(prompt,opts);}}]});
     }
+  }finally{
+    hideWork();state.busy=false;
+    if(!state.moodTimer)setMood("idle");
+    updateStatus();
   }
-  updateStatus();
 }
 function sendText(text){
   text=(text||"").trim();
@@ -1311,17 +1529,6 @@ function sendText(text){
   if(text.indexOf("!run")===0){runProject();return;}
   if(text.charAt(0)==="/"){runSlash(text);return;}
   if(!engineReady()){showSetupInChat(text);return;}
-  if(state.mode==="plan"){
-    var steps=planOutline(text);
-    addMessage("assistant","**Plan** (nothing will be written yet):\n\n"+steps.map(function(s,i){return "- **Step "+(i+1)+":** "+s;}).join("\n"),{
-      actions:[{label:"✓ Approve plan & build",cls:"primary",fn:function(btn){
-          btn.disabled=true;btn.textContent="✓ Approved";
-          var prev=state.mode;state.mode="auto";
-          executeRequest(text).then(function(){state.mode=prev;setMode(prev);});
-        }},
-        {label:"✕ Cancel",fn:function(btn){btn.disabled=true;addMessage("assistant","Plan cancelled. Switch mode with **Shift+Tab** whenever you're ready.");}}]});
-    return;
-  }
   executeRequest(text);
 }
 function runProject(){
@@ -1343,6 +1550,7 @@ var SLASH=[
  {cmd:"/help",desc:"Show commands + meet Rexy"},
  {cmd:"/clear",desc:"Start a fresh chat"},
  {cmd:"/model",desc:"Choose / download a model"},
+ {cmd:"/agent",desc:"Toggle agent mode, or /agent <task> to build with it"},
  {cmd:"/plan",desc:"Plan mode: outline first, approve to build"},
  {cmd:"/diff",desc:"Show the last file changes"},
  {cmd:"/init",desc:"Create REX.md project memory"},
@@ -1355,13 +1563,24 @@ function runSlash(text){
   if(cmd==="/help"){
     addMessage("assistant","```\n"+ASCII_REXY+"\n```\n**RexCode commands**\n\n"+
       SLASH.map(function(s){return "- `"+s.cmd+"` — "+s.desc;}).join("\n")+
-      "\n\n- `@filename` — attach a project file as context\n- `!run` — run the project preview\n- **Shift+Tab** — cycle Manual / Auto-edit / Plan\n- **Esc** — stop Rex mid-work\n- **Enter** send · **Shift+Enter** new line");
+      "\n\n- `@filename` — attach a project file as context\n- `!run` — run the project preview\n- **🤖 Agent** — plan → build → run → check console → auto-fix (best with RexAgent 4B)\n- **Shift+Tab** — cycle Manual / Auto-edit / Plan\n- **Esc** — stop Rex mid-work\n- **Enter** send · **Shift+Enter** new line");
   }else if(cmd==="/clear"){
     newChat(true);
     addMessage("assistant","Fresh chat, fresh ideas 🦖 Your project files are untouched — they're in the sidebar.");
   }else if(cmd==="/model"){
     addMessage("assistant","Opening the model picker — on-device Rex models from Hugging Face, or your own cloud key.");
     openModelPicker();
+  }else if(cmd==="/agent"){
+    var task=text.slice(6).trim();
+    setAgentMode(task?true:!state.agentMode);
+    if(task){
+      if(!engineReady()){showSetupInChat(task);}
+      else executeRequest(task);
+    }else{
+      addMessage("assistant",state.agentMode
+        ?"🤖 **Agent mode ON** — Rex will plan, write files, run the preview, read console errors and fix them automatically (up to 3 rounds). Manual still asks before file changes; Plan still only plans. Works best with **RexAgent 4B**, and with any loaded model."
+        :"**Agent mode OFF** — Rex replies once per message, no preview/console auto-fix loop. `/agent` turns it back on.");
+    }
   }else if(cmd==="/plan"){
     setMode("plan");
     addMessage("assistant","**Plan mode on.** Describe what to build and I'll outline the steps first — nothing is written until you approve. **Shift+Tab** cycles modes.");
@@ -1379,7 +1598,7 @@ function runSlash(text){
     var tokens=Math.round(chars/4),pct=Math.min(100,Math.round(tokens/8192*100));
     addMessage("assistant","**Context usage (estimate)**\n\n- Conversation + files: ~"+tokens.toLocaleString()+" tokens\n- Window: ~8,192 tokens (small on-device models)\n- Used: **"+pct+"%** "+("█".repeat(Math.round(pct/5)))+("░".repeat(20-Math.round(pct/5)))+"\n\n`/clear` starts fresh if it fills up.");
   }else if(cmd==="/status"){
-    addMessage("assistant","**RexCode status**\n\n- Model: **"+(state.engine==="cloud"?state.cloud.model:state.model.name)+"**\n- Engine: "+(state.engine==="local"?(state.localSource==="preinstalled"?"on-device (preinstalled with RexCode Setup, loaded from ./models/)":"on-device (Hugging Face, cached in browser)"):state.engine==="cloud"?"cloud, your own key":"no model loaded yet — real mode: pick RexCoder Mini or add your API key")+"\n- Mode: **"+state.mode+"** (Shift+Tab to cycle)\n- Files: "+(state.order.length?state.order.join(", "):"none yet")+"\n- WebGPU: "+(navigator.gpu?"available ✓ (fast)":"not available — WASM fallback (slower)"));
+    addMessage("assistant","**RexCode status**\n\n- Model: **"+(state.engine==="cloud"?state.cloud.model:state.model.name)+"**\n- Engine: "+(state.engine==="local"?(state.localSource==="preinstalled"?"on-device (preinstalled with RexCode Setup, loaded from ./models/)":"on-device (Hugging Face, cached in browser)"):state.engine==="cloud"?"cloud, your own key":"no model loaded yet — real mode: pick RexCoder Mini or add your API key")+"\n- Mode: **"+state.mode+"** (Shift+Tab to cycle)\n- Agent mode: **"+(state.agentMode?"ON - plan, build, run, console check, auto-fix x3":"OFF")+"**\n- Files: "+(state.order.length?state.order.join(", "):"none yet")+"\n- WebGPU: "+(navigator.gpu?"available ✓ (fast)":"not available — WASM fallback (slower)"));
   }else{
     addMessage("assistant","Unknown command `"+cmd+"`. Try `/help` for the list.");
   }
@@ -1393,12 +1612,14 @@ $("modalBack").addEventListener("click",function(e){if(e.target===$("modalBack")
 function openModelPicker(){
   var gpu=!!navigator.gpu;
   var html="<h3>Choose Rex's brain 🧠</h3><p class=\"sub\">Real AI mode — Rex answers only with a real model. Rex models download once from <b>Hugging Face</b>, cache in your browser, then run <b>on your device</b> — free, private, offline after download. "+
-    (gpu?"WebGPU detected ✓ — fast mode.":"No WebGPU here — WASM fallback will be slower; RexCoder Mini is your friend.")+"</p>";
+    (gpu?"WebGPU detected ✓ — fast mode, RexAgent 4B will shine.":"No WebGPU here — WASM fallback will be slower, and RexAgent 4B (~4.0 GB on WASM) may be very slow or run out of memory; RexCoder Mini is your friend.")+"</p>";
   MODELS.forEach(function(m){
     var loaded=state.localLoadedId===m.id;
-    html+='<button class="model-card'+(state.model.id===m.id&&state.engine!=="cloud"?" sel":"")+'" data-model="'+m.id+'">'
+    html+='<button class="model-card'+(m.agent?" agent-card":"")+(state.model.id===m.id&&state.engine!=="cloud"?" sel":"")+'" data-model="'+m.id+'">'
       +'<span class="mi"><b>'+esc(m.name)+'</b>'+(m.badge?'<span class="badge '+m.badgeCls+'">'+m.badge+'</span>':"")
-      +'<p>'+esc(m.desc)+'</p><p class="base">Base: '+esc(m.base)+' via Hugging Face · '+esc(m.repo)+'</p>'
+      +'<p>'+esc(m.desc)+'</p>'
+      +(m.warn?'<p class="warn">'+esc(m.warn)+(gpu?" WebGPU detected ✓ — q4f16 fast path.":" No WebGPU on this device — q4 on WASM, expect very slow or out-of-memory; RexCoder Mini or a cloud key is safer here.")+'</p>':"")
+      +'<p class="base">Base: '+esc(m.base)+' via Hugging Face · '+esc(m.repo)+(m.agent?" · Transformers.js q4f16/q4":"")+'</p>'
       +'<span class="progress" id="prog-'+m.id+'"><i></i></span>'
       +'<p class="base" id="progLabel-'+m.id+'">'+(loaded?"✓ Downloaded & ready (cached)":"")+'</p></span>'
       +'<span class="size">'+esc(m.size)+'<small>'+(loaded?"ready ✓":"one-time download")+'</small></span></button>';
@@ -1433,11 +1654,26 @@ function openModelPicker(){
     if(sizeSmall&&state.localLoadedId!=="rexcoder-mini")sizeSmall.textContent="preinstalled ✓";
   });
 }
+function openAgentConfirm(m){
+  var gpu=!!navigator.gpu;
+  openModal("<h3>🤖 RexAgent 4B — most powerful · Agent</h3>"
+    +'<p class="sub">Base: <b>'+esc(m.base)+'</b> via Hugging Face (<span style="font-family:var(--mono);font-size:11.5px">'+esc(m.repo)+'</span>), Transformers.js '+(gpu?"q4f16 on WebGPU":"q4 on WASM")+'.</p>'
+    +'<p class="sub" style="color:var(--amber);font-weight:600">⚠ One-time download of '+(gpu?'~2.9 GB (q4f16)':'~4.0 GB (q4)')+'. Keep this tab open; afterwards it is cached and runs offline on your device.</p>'
+    +'<p class="sub">'+(gpu?"WebGPU detected ✓ — strongly recommended for RexAgent, and you have it.":"<b>No WebGPU on this device.</b> RexAgent will fall back to WASM (q4): very slow, and it may run out of memory. RexCoder Mini (~570 MB) or a cloud key will feel much better here.")+'</p>'
+    +'<p class="sub">Agent mode turns on with RexAgent: plan → write files → run preview → read console errors → fix them itself (up to 3 rounds), respecting Manual / Auto-edit / Plan.</p>'
+    +'<div class="modal-btns"><button class="btn ghost" id="agentCancel">Cancel</button>'
+    +'<button class="btn ghost" id="agentMini">Use RexCoder Mini instead</button>'
+    +'<button class="btn primary" id="agentGo">⬇ Download RexAgent 4B</button></div>');
+  $("agentCancel").addEventListener("click",closeModal);
+  $("agentMini").addEventListener("click",function(){selectLocalModel(miniModel());});
+  $("agentGo").addEventListener("click",function(){selectLocalModel(m,{confirmed:true});});
+}
 async function selectLocalModel(m,opts){
   opts=opts||{};
+  if(m.agent&&!(state.localLoadedId===m.id&&state.localGen)&&!opts.confirmed){openAgentConfirm(m);return false;}
   state.model=m;state.loadError=null;updateStatus();
   if(state.localLoadedId===m.id&&state.localGen){
-    state.engine="local";updateStatus();closeModal();renderSetupCard();
+    state.engine="local";if(m.agent)setAgentMode(true);updateStatus();closeModal();renderSetupCard();
     toast(m.name+" ready 🦖");runPendingPrompt();return true;
   }
   if(state.loadingModel){toast("A model is already downloading…");return false;}
@@ -1463,19 +1699,20 @@ async function selectLocalModel(m,opts){
       if(sLabel)sLabel.textContent=pct+"% — keep this tab open. "+(preinstalled?"Loading the preinstalled model from this PC, no download needed.":"One-time download from Hugging Face; after this Rex runs offline on your device.");
     });
     state.loadingModel=false;state.loadProgress=null;
+    if(m.agent)setAgentMode(true);
     setMood("happy",2200);updateStatus();closeModal();renderSetupCard();
     toast(m.name+" ready ✓");
     if(state.activeChat&&state.activeChat.messages.length&&!state.pendingPrompt){
       addMessage("assistant",state.localSource==="preinstalled"
         ?"🧠 **"+m.name+" is awake!** Loaded from the preinstalled copy on this PC — no download needed, and I run fully offline. Ask me to build anything."
-        :"🧠 **"+m.name+" is awake!** Downloaded from Hugging Face and cached — from now on I run fully on your device, even offline. Ask me to build anything.");
+        :"🧠 **"+m.name+" is awake!** Downloaded from Hugging Face and cached — from now on I run fully on your device, even offline."+(m.agent?" 🤖 **Agent mode is ON**: I plan, write files, run the preview, read console errors and fix them myself (up to 3 rounds).":"")+" Ask me to build anything.");
     }
     runPendingPrompt();
     return true;
   }catch(err){
     state.loadingModel=false;state.loadProgress=null;
     var msg=(err&&err.message?err.message:String(err));
-    state.loadError={modelId:m.id,message:"Could not load "+m.name+": "+msg+" — check your connection and free storage, then retry."};
+    state.loadError={modelId:m.id,message:"Could not load "+m.name+": "+msg+" — check your connection and free storage, then retry."+(m.agent?" RexAgent is ~2.9–4.0 GB and needs lots of memory"+(navigator.gpu?".":"; without WebGPU it may be too slow or run out of memory — RexCoder Mini or a cloud key will work better on this device."): "")};
     if(!state.localGen&&state.engine==="local")state.engine="none";
     setMood("idle");updateStatus();renderSetupCard();
     if(label)label.textContent="⚠ "+state.loadError.message+" Tap this card to retry.";
@@ -1601,7 +1838,7 @@ function init(){
   });
 
   newChat(true);
-  renderFiles();syncEditor();setMode("manual");updateStatus();renderSetupCard();resetSleep();
+  renderFiles();syncEditor();setMode("manual");updateAgentBtn();updateStatus();renderSetupCard();resetSleep();
   /* Windows app: RexCoder Mini is preinstalled next to the exe — probe and
      auto-load it so RexCode is real out of the box. On the web the probe
      simply fails and the setup card offers the one-time download. */
@@ -1622,6 +1859,7 @@ function init(){
   $("runBtn").addEventListener("click",function(){sendText("!run");});
   $("refreshBtn").addEventListener("click",function(){runPreview(true);toast("Preview refreshed ↻");});
   $("modeBtn").addEventListener("click",cycleMode);
+  $("agentBtn").addEventListener("click",function(){setAgentMode(!state.agentMode,true);});
   $("attachBtn").addEventListener("click",function(){
     var input=$("input");
     if(!state.order.length){toast("No files yet to attach — build something first");return;}

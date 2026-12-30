@@ -24,7 +24,7 @@ Open `index.html` in Chrome/Edge, or serve this folder:
   `@file` mentions, `!run`, Manual / Auto-edit / Plan modes (Shift+Tab),
   permission cards with diffs, todo checklist, status bar
 - **Rex models on-device via Hugging Face** (Transformers.js, WebGPU/WASM):
-  RexCoder 1.5B, RexCoder Mini 0.5B, RexGem 1B, RexMini 1.7B, RexLlama 1B
+  **RexAgent 4B** (most powerful small agent, Qwen3-4B, ~2.9 GB, WebGPU), RexCoder 1.5B, RexCoder Mini 0.5B, RexGem 1B, RexMini 1.7B, RexLlama 1B. Agent mode: plan → write files → run preview → read console errors → auto-fix (up to 3 rounds) → report
 - BYOK: Claude / OpenAI / Gemini with your own key (stays in your browser)
 - Demo templates: landing page, snake game, calculator, todo app
 - Code editor, live preview + console, project .zip download
