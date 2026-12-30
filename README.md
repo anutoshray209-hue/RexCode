@@ -42,3 +42,10 @@ cd launcher && GOOS=windows GOARCH=amd64 go build -o RexCode.exe .
 MIT. Base models via Hugging Face (Qwen2.5-Coder Apache-2.0, Gemma, SmolLM2,
 Llama) — see in-app credits. RexCode is an original project by
 [Anutosh Vikram](https://github.com/anutoshray209-hue), not affiliated with Anthropic.
+
+## Changelog
+- v1.1 (2026-12-30): RexAgent 4B most powerful small-agent model + agent loop
+  (plan → write → preview → console errors → auto-fix), real mode only,
+  new Rexy logo.
+- v1.0 (2026-12-30): First release — Rex models, Claude Code-style UX,
+  Rexy pet, Windows Setup.exe with preinstalled RexCoder Mini.
